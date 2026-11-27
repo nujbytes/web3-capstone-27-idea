@@ -1,0 +1,155 @@
+{
+  "info": {
+    "name": "HabitHub - Profile System API Collection",
+    "_postman_id": "b1c2d3e4-5566-7788-9900-aabbccddeeff",
+    "description": "Postman collection for HabitHub using the Profile System (create, select, update, remove profile + habits & check-ins).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "profileId", "value": "" },
+    { "key": "habitId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Profiles",
+      "item": [
+        {
+          "name": "Create Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data._id) {",
+                  "  pm.collectionVariables.set('profileId', res.data._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Anurag\",\n  \"avatar\": \"🚀\",\n  \"bio\": \"Daily DSA & fitness\",\n  \"role\": \"user\"\n}"
+            },
+            "url": "{{baseUrl}}/profiles"
+          }
+        },
+        {
+          "name": "List All Profiles",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/profiles"
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Anurag Ojha\",\n  \"bio\": \"Updated focus goal\"\n}"
+            },
+            "url": "{{baseUrl}}/profiles/{{profileId}}"
+          }
+        },
+        {
+          "name": "Remove Profile (Cascade Deletes Habits & Check-Ins)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/profiles/{{profileId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Habits (x-profile-id header)",
+      "item": [
+        {
+          "name": "Create Habit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data._id) {",
+                  "  pm.collectionVariables.set('habitId', res.data._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-profile-id", "value": "{{profileId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Daily Coding\",\n  \"category\": \"Learning\",\n  \"frequency\": \"daily\",\n  \"target\": 2,\n  \"unit\": \"problems\"\n}"
+            },
+            "url": "{{baseUrl}}/habits"
+          }
+        },
+        {
+          "name": "Get Profile Habits & Streaks",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-profile-id", "value": "{{profileId}}" }],
+            "url": "{{baseUrl}}/habits"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Check-Ins & Reports",
+      "item": [
+        {
+          "name": "Daily Check-In",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-profile-id", "value": "{{profileId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"habitId\": \"{{habitId}}\",\n  \"completedCount\": 2\n}"
+            },
+            "url": "{{baseUrl}}/checkins"
+          }
+        },
+        {
+          "name": "Weekly Completion Report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-profile-id", "value": "{{profileId}}" }],
+            "url": "{{baseUrl}}/checkins/report?period=weekly"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Activity",
+      "item": [
+        {
+          "name": "Get Overall Profile Activity",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-profile-id", "value": "{{profileId}}" }],
+            "url": "{{baseUrl}}/admin/activity"
+          }
+        }
+      ]
+    }
+  ]
+}
